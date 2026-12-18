@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Set up Java 17 (Temurin)
+      - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Use preinstalled Android SDK
         run: |
