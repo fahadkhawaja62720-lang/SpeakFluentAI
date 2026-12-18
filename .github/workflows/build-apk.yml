@@ -1,0 +1,58 @@
+name: Build SpeakFluent AI APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Unzip SpeakFluent project
+        run: unzip -o SpeakFluentAI-APK.zip
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: SpeakFluentAI-APK
+        run: npm install
+
+      - name: Add Android platform
+        working-directory: SpeakFluentAI-APK
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Patch manifest, label and launcher icons
+        working-directory: SpeakFluentAI-APK
+        run: node scripts/prepare-android.mjs
+
+      - name: Sync web app into Android project
+        working-directory: SpeakFluentAI-APK
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: SpeakFluentAI-APK/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpeakFluentAI-debug-apk
+          path: SpeakFluentAI-APK/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
