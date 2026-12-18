@@ -13,10 +13,10 @@ jobs:
       - name: Unzip SpeakFluent project
         run: unzip -o SpeakFluentAI-APK.zip
 
-      - name: Set up Node 20
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
